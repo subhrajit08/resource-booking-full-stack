@@ -775,4 +775,25 @@ describe('Fastify server, events, holds, and SSE (unit)', () => {
       },
     ]);
   });
+
+  it('normalizes trailing slashes in CORS_ORIGIN for browser requests', async () => {
+    const corsApp = await buildApp({
+      pool,
+      redis,
+      createSubscriberRedis: () => redis.createSubscriber(),
+      env: loadEnv({ CORS_ORIGIN: 'https://seatlock-demo.vercel.app/' }),
+    });
+
+    try {
+      const res = await corsApp.inject({
+        method: 'GET',
+        url: '/healthz',
+        headers: { origin: 'https://seatlock-demo.vercel.app' },
+      });
+      expect(res.statusCode).toBe(200);
+      expect(res.headers['access-control-allow-origin']).toBe('https://seatlock-demo.vercel.app');
+    } finally {
+      await corsApp.close();
+    }
+  });
 });

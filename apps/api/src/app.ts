@@ -72,7 +72,7 @@ function parseCorsOrigin(corsOrigin: string): boolean | string[] {
   }
   return corsOrigin
     .split(',')
-    .map((origin) => origin.trim())
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
     .filter((origin) => origin.length > 0);
 }
 
